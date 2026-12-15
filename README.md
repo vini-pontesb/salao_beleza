@@ -16,7 +16,7 @@ produtos. O repositório também traz a aplicação web que usa essa base.
 | APD1 | Base relacional, carga de dados, consultas e subconsultas | `database/`, `docs/`, `evidencias/apd1/` |
 | APD2 | Procedures, functions e triggers | `database/` (05 a 08), `docs/`, `evidencias/apd2/` |
 | APD3 | Usuários, perfis, privilégios, RLS, auditoria e integridade | `database/apd3/`, `docs/`, `evidencias/apd3/` |
-| APD6 | Módulo NoSQL | (em breve) |
+| APD4 | Módulo NoSQL: histórico do cliente e avaliações (MongoDB) | `database/apd4/`, `docs/`, `evidencias/apd4/` |
 | APD7 | ETL e base analítica | (em breve) |
 
 A documentação técnica (template do professor, atualizada a cada APD) está em
@@ -35,16 +35,19 @@ database/
   07_triggers.sql            3 triggers (e suas funções fn_trg_)
   08_testes_apd2.sql         testes das rotinas da APD2 (com ROLLBACK)
   apd3/                      scripts da APD3 (00 a 07, 90, 91 e 99) e ambiente local de teste
+  apd4/                      base NoSQL: criação, cargas, verificação e perfis (MongoDB)
 docs/
   Documentacao_Tecnica_BDII.docx
   modelo_logico.png          modelo lógico exportado
   modelo_logico.dot          fonte editável do diagrama (Graphviz)
   modelo_logico_apd3.png     modelo lógico com as tabelas criadas na APD3 (também .svg e .dot)
   apd3_politicas_administracao_seguranca_integridade.md   políticas da APD3 em detalhe
+  modelo_nosql_apd4.png      modelo de documentos da APD4 (também .dot)
 evidencias/apd1/             saída da execução dos scripts da APD1
 evidencias/apd2/             saída da execução dos scripts da APD2 e prints
 evidencias/apd3/             saídas da APD3: local/ (PostgreSQL local) e supabase/
-backend/                     API REST (Node.js + Express + pg)
+evidencias/apd4/             saída da execução dos scripts da APD4 e prints
+backend/                     API REST (Node.js + Express + pg) e conexão com o MongoDB
 frontend/                    aplicação React (Vite)
 ```
 
@@ -119,9 +122,24 @@ O `01_criacao_tabelas.sql` apaga as tabelas e, com elas, o que a APD3 criou
 sobre elas. Depois de recriar a base, rode `database/apd3/99_reverter.sql` e
 de novo os scripts 01 a 07 da APD3.
 
+## Base NoSQL (APD4)
+
+MongoDB, com duas coleções que complementam a base relacional:
+`historico_clientes` (um documento por cliente, com atendimentos e compras
+embutidos) e `avaliacoes` (avaliação de cada atendimento concluído).
+
+```bash
+cd backend
+npm install
+npm run nosql:init        # cria as coleções, carrega os dados e verifica
+```
+
+Modelo, justificativas e passo a passo no Atlas:
+[`database/apd4/README.md`](database/apd4/README.md).
+
 ## Aplicação web
 
-Pré-requisitos: Node.js 18 ou superior e a *connection string* do Supabase
+Pré-requisitos: Node.js 20.19 ou superior e a *connection string* do Supabase
 (**Project Settings → Database → Connection pooling**), no formato
 `postgresql://postgres.<ref>:<senha>@aws-<n>-<regiao>.pooler.supabase.com:5432/postgres`.
 

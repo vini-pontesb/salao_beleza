@@ -1,0 +1,66 @@
+===============================================================================
+APD4 · Base NoSQL do salão de beleza · Criação, carga e verificação
+Gerado em: 15/12/2026 10:18:29 (Brasília)
+Ambiente: MongoDB 8.0.40 e PostgreSQL 16 locais, com os scripts da APD1 à APD3 aplicados
+===============================================================================
+Comando: npm run nosql:reset
+
+Banco: salao_beleza
+
+vw_satisfacao_profissionais: apagada
+historico_clientes: apagada
+avaliacoes: apagada
+
+historico_clientes: coleção criada
+  índice _id_
+  índice ix_historico_nome
+  índice uq_historico_agendamento (único)
+  índice ix_historico_profissional_data
+avaliacoes: coleção criada
+  índice _id_
+  índice uq_avaliacao_agendamento (único)
+  índice ix_avaliacao_profissional_data
+  índice ix_avaliacao_cliente
+  índice ix_avaliacao_tags
+  índice tx_avaliacao_comentario
+vw_satisfacao_profissionais: view criada sobre avaliacoes
+Lidos do PostgreSQL: 50 clientes, 50 agendamentos, 50 vendas
+historico_clientes: 50 inseridos, 0 atualizados, 0 removidos
+avaliacoes: 30 inseridas, 0 já existiam, de 30 no arquivo
+MongoDB 8.0.40, banco salao_beleza
+
+1) Cópia x base relacional
+  OK     clientes: PostgreSQL 50, MongoDB 50
+  OK     atendimentos: PostgreSQL 50, MongoDB 50
+  OK     pagamentos: PostgreSQL 41, MongoDB 41
+  OK     compras: PostgreSQL 50, MongoDB 50
+  OK     total gasto por cliente: 50 de 50 clientes iguais
+
+2) Avaliações x histórico
+  OK     avaliações ligadas a atendimento concluído: 30 de 30
+
+3) Regras de validação
+  OK     avaliação correta, só com os campos obrigatórios: aceito
+  OK     avaliação com nota 6: recusado (código 121)
+  OK     avaliação sem profissional: recusado (código 121)
+  OK     critério com valor 0: recusado (código 121)
+  OK     resposta sem data: recusado (código 121)
+  OK     segunda avaliação do mesmo atendimento: recusado (código 11000)
+  OK     cliente correto, com atendimento pago: aceito
+  OK     nome do cliente só com espaços (APD3): recusado (código 121)
+  OK     status fora da lista (APD1): recusado (código 121)
+  OK     atendimento concluído sem valor (APD3): recusado (código 121)
+  OK     pagamento de atendimento não concluído (APD2): recusado (código 121)
+  OK     pix parcelado (APD1): recusado (código 121)
+  OK     mesmo agendamento em dois clientes: recusado (código 11000)
+
+4) Consultas que precisam usar índice
+  OK     cliente pelo nome: ix_historico_nome
+  OK     histórico pelo agendamento: uq_historico_agendamento
+  OK     clientes atendidos por um profissional: ix_historico_profissional_data
+  OK     avaliações de um profissional, da mais nova para a mais antiga: ix_avaliacao_profissional_data
+  OK     avaliações de um cliente: ix_avaliacao_cliente
+  OK     avaliações com uma tag: ix_avaliacao_tags
+  OK     avaliações por palavra no comentário: tx_avaliacao_comentario
+
+26 de 26 verificações passaram.

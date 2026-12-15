@@ -1,0 +1,66 @@
+// Modelo de documentos da base NoSQL (APD4).
+// Gerar a imagem: dot -Tpng docs/modelo_nosql_apd4.dot -o docs/modelo_nosql_apd4.png
+digraph modelo_nosql {
+  graph [rankdir=LR, splines=true, nodesep=0.6, ranksep=1.5, bgcolor="white", pad=0.3, dpi=150,
+         label="Modelo de documentos - Histórico de clientes e avaliações (MongoDB)", labelloc=t, fontsize=20, fontname="Helvetica-Bold"];
+  node [shape=plaintext, fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=11, color="#555555"];
+
+  historico [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td colspan="2" bgcolor="#1F4E79"><font color="white"><b>historico_clientes</b></font></td></tr>
+    <tr><td align="left" bgcolor="#FFF2CC" ><b>_id</b> (id_cliente)</td><td align="left" bgcolor="#FFF2CC" port="id">int</td></tr>
+    <tr><td align="left">nome</td><td align="left">string</td></tr>
+    <tr><td align="left" bgcolor="#DDEBF7" colspan="2"><b>atendimentos [ ]</b>  lista embutida (0..N)</td></tr>
+    <tr><td align="left">    id_agendamento</td><td align="left" port="ag">int, único</td></tr>
+    <tr><td align="left">    data_hora</td><td align="left">date</td></tr>
+    <tr><td align="left">    status</td><td align="left">agendado | concluido | cancelado</td></tr>
+    <tr><td align="left">    valor</td><td align="left">decimal (obrigatório se concluido)</td></tr>
+    <tr><td align="left">    servico { }</td><td align="left">id_servico, nome, categoria</td></tr>
+    <tr><td align="left">    profissional { }</td><td align="left">id_profissional, nome</td></tr>
+    <tr><td align="left">    pagamento { } ?</td><td align="left">forma, valor_pago, desconto, parcelas, data_hora</td></tr>
+    <tr><td align="left" bgcolor="#DDEBF7" colspan="2"><b>compras [ ]</b>  lista embutida (0..N)</td></tr>
+    <tr><td align="left">    id_venda</td><td align="left">int</td></tr>
+    <tr><td align="left">    data_venda</td><td align="left">date</td></tr>
+    <tr><td align="left">    quantidade</td><td align="left">int</td></tr>
+    <tr><td align="left">    valor_unitario</td><td align="left">decimal</td></tr>
+    <tr><td align="left">    forma_pagamento</td><td align="left">dinheiro | pix | debito | credito</td></tr>
+    <tr><td align="left">    produto { }</td><td align="left">id_produto, nome, marca, categoria</td></tr>
+    <tr><td align="left">    profissional { } ?</td><td align="left">id_profissional, nome</td></tr>
+    <tr><td align="left">sincronizado_em</td><td align="left">date</td></tr>
+  </table>>];
+
+  avaliacoes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td colspan="2" bgcolor="#2E75B6"><font color="white"><b>avaliacoes</b></font></td></tr>
+    <tr><td align="left" bgcolor="#FFF2CC"><b>_id</b></td><td align="left" bgcolor="#FFF2CC">ObjectId</td></tr>
+    <tr><td align="left" bgcolor="#E2EFDA" port="cli">cliente { }</td><td align="left" bgcolor="#E2EFDA">id_cliente, primeiro_nome</td></tr>
+    <tr><td align="left" bgcolor="#E2EFDA" port="ag">id_agendamento</td><td align="left" bgcolor="#E2EFDA">int, único</td></tr>
+    <tr><td align="left">profissional { }</td><td align="left">id_profissional, nome</td></tr>
+    <tr><td align="left">servico { }</td><td align="left">id_servico, nome, categoria</td></tr>
+    <tr><td align="left">nota</td><td align="left">int, de 1 a 5</td></tr>
+    <tr><td align="left">criterios { } ?</td><td align="left">nomes variam por serviço; int, de 1 a 5</td></tr>
+    <tr><td align="left">comentario ?</td><td align="left">string (índice de texto)</td></tr>
+    <tr><td align="left">tags [ ] ?</td><td align="left">lista de string</td></tr>
+    <tr><td align="left">resposta { } ?</td><td align="left">texto, data</td></tr>
+    <tr><td align="left" port="fim">data_avaliacao</td><td align="left">date</td></tr>
+  </table>>];
+
+  view [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td bgcolor="#7F7F7F" port="topo"><font color="white"><b>vw_satisfacao_profissionais</b> (view)</font></td></tr>
+    <tr><td align="left">id_profissional, profissional, avaliacoes,<br align="left"/>nota_media, notas_baixas, respondidas<br align="left"/></td></tr>
+  </table>>];
+
+  legenda [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td colspan="2" bgcolor="#EEEEEE"><b>Legenda</b></td></tr>
+    <tr><td bgcolor="#FFF2CC">amarelo</td><td align="left">chave do documento</td></tr>
+    <tr><td bgcolor="#E2EFDA">verde</td><td align="left">referência a outra coleção</td></tr>
+    <tr><td>{ }  /  [ ]</td><td align="left">documento embutido / lista</td></tr>
+    <tr><td>- - -&gt;</td><td align="left">view calculada a partir da coleção</td></tr>
+    <tr><td>?</td><td align="left">campo opcional</td></tr>
+  </table>>];
+
+  historico:ag:e -> avaliacoes:ag:w [label="1 atendimento concluído\n0..1 avaliação", arrowhead=none];
+  historico:id:e -> avaliacoes:cli:w [label="1 cliente\n0..N avaliações", arrowhead=none];
+  avaliacoes -> view [style=dashed];
+  { rank=same; avaliacoes; view; legenda; }
+  view -> legenda [style=invis];
+}

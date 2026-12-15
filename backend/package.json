@@ -7,7 +7,14 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:init": "node scripts/init-db.js",
-    "db:consultas": "node scripts/demo-consultas.js"
+    "db:consultas": "node scripts/demo-consultas.js",
+    "nosql:estrutura": "node ../database/apd4/01_criacao_colecoes.js",
+    "nosql:historico": "node ../database/apd4/02_carga_historico_clientes.js",
+    "nosql:avaliacoes": "node ../database/apd4/03_carga_avaliacoes.js",
+    "nosql:verificar": "node ../database/apd4/04_verificacao.js",
+    "nosql:perfis": "node ../database/apd4/05_perfis_de_acesso.js",
+    "nosql:init": "npm run nosql:estrutura && npm run nosql:historico && npm run nosql:avaliacoes && npm run nosql:verificar",
+    "nosql:reset": "npm run nosql:estrutura -- --recriar && npm run nosql:historico && npm run nosql:avaliacoes && npm run nosql:verificar"
   },
   "author": "Jean de Pinho Macedo, Vinícius Pontes Braga e Pietro Gomes Borges",
   "license": "MIT",
@@ -15,6 +22,7 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "mongodb": "^7.10.0",
     "pg": "^8.22.0"
   }
 }
