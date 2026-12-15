@@ -1,0 +1,59 @@
+===============================================================================
+APD4 · Base NoSQL do salão de beleza · Perfis de acesso
+Gerado em: 15/12/2026 10:18:30 (Brasília)
+Ambiente: MongoDB 8.0.40 e PostgreSQL 16 locais, com os scripts da APD1 à APD3 aplicados
+===============================================================================
+Comando: npm run nosql:perfis (conta administradora do MongoDB local)
+
+perfil_gerente: atualizado
+  historico_clientes: find
+  avaliacoes: find, insert, update, remove
+  vw_satisfacao_profissionais: find
+perfil_recepcao: atualizado
+  historico_clientes: find
+  avaliacoes: find, insert, update
+perfil_relatorios: atualizado
+  vw_satisfacao_profissionais: find
+perfil_backup: atualizado
+  historico_clientes: find
+  avaliacoes: find
+
+Testes com login de cada perfil
+  OK     perfil_gerente     find   historico_clientes           permitido
+  OK     perfil_gerente     insert historico_clientes           negado
+  OK     perfil_gerente     update historico_clientes           negado
+  OK     perfil_gerente     remove historico_clientes           negado
+  OK     perfil_gerente     find   avaliacoes                   permitido
+  OK     perfil_gerente     insert avaliacoes                   permitido
+  OK     perfil_gerente     update avaliacoes                   permitido
+  OK     perfil_gerente     remove avaliacoes                   permitido
+  OK     perfil_gerente     find   vw_satisfacao_profissionais  permitido
+  OK     perfil_recepcao    find   historico_clientes           permitido
+  OK     perfil_recepcao    insert historico_clientes           negado
+  OK     perfil_recepcao    update historico_clientes           negado
+  OK     perfil_recepcao    remove historico_clientes           negado
+  OK     perfil_recepcao    find   avaliacoes                   permitido
+  OK     perfil_recepcao    insert avaliacoes                   permitido
+  OK     perfil_recepcao    update avaliacoes                   permitido
+  OK     perfil_recepcao    remove avaliacoes                   negado
+  OK     perfil_recepcao    find   vw_satisfacao_profissionais  negado
+  OK     perfil_relatorios  find   historico_clientes           negado
+  OK     perfil_relatorios  insert historico_clientes           negado
+  OK     perfil_relatorios  update historico_clientes           negado
+  OK     perfil_relatorios  remove historico_clientes           negado
+  OK     perfil_relatorios  find   avaliacoes                   negado
+  OK     perfil_relatorios  insert avaliacoes                   negado
+  OK     perfil_relatorios  update avaliacoes                   negado
+  OK     perfil_relatorios  remove avaliacoes                   negado
+  OK     perfil_relatorios  find   vw_satisfacao_profissionais  permitido
+  OK     perfil_backup      find   historico_clientes           permitido
+  OK     perfil_backup      insert historico_clientes           negado
+  OK     perfil_backup      update historico_clientes           negado
+  OK     perfil_backup      remove historico_clientes           negado
+  OK     perfil_backup      find   avaliacoes                   permitido
+  OK     perfil_backup      insert avaliacoes                   negado
+  OK     perfil_backup      update avaliacoes                   negado
+  OK     perfil_backup      remove avaliacoes                   negado
+  OK     perfil_backup      find   vw_satisfacao_profissionais  negado
+
+36 de 36 casos passaram.
