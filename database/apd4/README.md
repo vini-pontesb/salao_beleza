@@ -197,3 +197,20 @@ banco `salao_beleza` e envie a senha por fora do repositório.
   com o código 11000.
 - `npm run nosql:reset` devolve tudo ao estado inicial entre uma demonstração e
   outra.
+
+## 6. Evidências
+
+Saídas dos scripts, em ambiente local: [criação, carga e verificação](../../evidencias/apd4/01_criacao_carga_verificacao.txt)
+e [perfis de acesso](../../evidencias/apd4/02_perfis_de_acesso.txt).
+
+Prints da base no Atlas, em [`evidencias/apd4/prints/`](../../evidencias/apd4/prints/):
+
+| Print | O que mostra |
+|---|---|
+| [`01_usuario_privilegios.png`](../../evidencias/apd4/prints/01_usuario_privilegios.png) | Cadastro do usuário do banco, com o privilégio `readWrite` só em `salao_beleza` (antes de incluir o `dbAdmin`) |
+| [`02_banco_colecoes.png`](../../evidencias/apd4/prints/02_banco_colecoes.png) | Banco `salao_beleza` com as 2 coleções e a view |
+| [`03_historico_lista.png`](../../evidencias/apd4/prints/03_historico_lista.png) | `historico_clientes` com 50 documentos e 4 índices |
+| [`04_historico_filtro.png`](../../evidencias/apd4/prints/04_historico_filtro.png) | Ficha de um cliente em uma única consulta, `{_id: 2}` |
+| [`05_historico_atendimento.png`](../../evidencias/apd4/prints/05_historico_atendimento.png) | Atendimento embutido no documento do cliente |
+| [`06_historico_servico.png`](../../evidencias/apd4/prints/06_historico_servico.png) | Serviço embutido no atendimento |
+| [`07_historico_profissional_pagamento.png`](../../evidencias/apd4/prints/07_historico_profissional_pagamento.png) | Profissional e pagamento embutidos no atendimento |

@@ -46,7 +46,7 @@ docs/
 evidencias/apd1/             saída da execução dos scripts da APD1
 evidencias/apd2/             saída da execução dos scripts da APD2 e prints
 evidencias/apd3/             saídas da APD3: local/ (PostgreSQL local) e supabase/
-evidencias/apd4/             saída da execução dos scripts da APD4
+evidencias/apd4/             saída da execução dos scripts da APD4 e prints
 backend/                     API REST (Node.js + Express + pg) e conexão com o MongoDB
 frontend/                    aplicação React (Vite)
 ```
