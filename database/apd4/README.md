@@ -11,6 +11,7 @@ de operação do salão.
 | `03_carga_avaliacoes.js` | Carrega as avaliações de teste de `dados_avaliacoes.json` |
 | `04_verificacao.js` | 26 verificações: cópia, referências, regras e índices |
 | `05_perfis_de_acesso.js` | Perfis da APD3 no MongoDB local, com 36 testes de acesso |
+| `06_crud_avaliacoes.js` | Inserção, consulta, atualização e exclusão de avaliações |
 | `../../backend/mongo.js` | Conexão com o MongoDB, lida do `.env` |
 
 ## 1. Por que um modelo orientado a documentos
@@ -164,6 +165,7 @@ O resultado esperado na última linha é **26 de 26 verificações passaram**.
 | `npm run nosql:avaliacoes` | Só o 03 |
 | `npm run nosql:verificar` | Só o 04 |
 | `npm run nosql:perfis` | Só o 05 (MongoDB local, com conta administradora) |
+| `npm run nosql:crud` | Só o 06 (seção 5) |
 
 ### Perfis no Atlas
 
@@ -186,17 +188,51 @@ banco `salao_beleza` e envie a senha por fora do repositório.
 | `querySrv ECONNREFUSED` | O DNS da rede não resolve o endereço do Atlas; teste outra rede ou outro DNS |
 | `precisa de readWrite e dbAdmin` | Falta o privilégio `dbAdmin` (passo 2) |
 
-## 5. Para quem for implementar o CRUD
+## 5. Operações CRUD
 
-- Use `conectar()` e `COLECOES` de `backend/mongo.js`.
-- `avaliacoes` é a coleção indicada para inclusão, alteração e exclusão. O que
-  for alterado em `historico_clientes` é desfeito pela próxima carga 02.
-- Atendimentos concluídos ainda sem avaliação, para usar na inclusão: 6, 17,
-  21, 23, 25, 26, 30, 32, 34, 37 e 44.
-- Documento fora das regras é recusado com o código 121, e avaliação repetida,
-  com o código 11000.
-- `npm run nosql:reset` devolve tudo ao estado inicial entre uma demonstração e
-  outra.
+O `06_crud_avaliacoes.js` trabalha na coleção `avaliacoes`. A
+`historico_clientes` só é lida: ela é cópia da base relacional, e o que fosse
+alterado nela seria desfeito pela próxima carga 02.
+
+| ID | Operação no salão | Comando do MongoDB | Resultado esperado |
+|---|---|---|---|
+| INS-01 | Cliente avalia o atendimento 6 | `insertOne` | De 30 para 31 avaliações |
+| INS-02 | Segunda avaliação do mesmo atendimento | `insertOne` | Recusada pelo índice único (código 11000) |
+| INS-03 | Avaliação com nota 6 | `insertOne` | Recusada pela validação (código 121) |
+| INS-04 | Avaliação de atendimento cancelado | `findOne` no histórico | Recusada pelo script, antes de gravar |
+| CON-01 | Ver a avaliação de um atendimento | `findOne` | Avaliação do atendimento 19 |
+| CON-02 | Ver as avaliações de um profissional | `find` + `sort` | Da mais nova para a mais antiga |
+| CON-03 | Filtrar por tag | `find` em lista | Avaliações com a tag "durabilidade" |
+| CON-04 | Procurar palavra no comentário | `$text` | "ressecado" também encontra "ressecou" |
+| CON-05 | Ver reclamações sem resposta | `$lte` e `$exists` | Avaliação do atendimento 19 |
+| CON-06 | Comparar os profissionais | `find` na view | As 5 menores médias |
+| CON-07 | Saber a quem pedir avaliação | `aggregate` com `$lookup` | Atendimentos concluídos sem avaliação |
+| ATU-01 | Cliente corrige a própria avaliação | `updateOne` com `$set` e `$addToSet` | Só os campos citados mudam |
+| ATU-02 | Gerente responde à reclamação | `updateOne` com `$set` | Campo `resposta` criado; a view passa a contar 1 respondida |
+| ATU-03 | Segunda resposta à mesma avaliação | `updateOne` com filtro `$exists` | Nada muda; a primeira resposta é mantida |
+| ATU-04 | Trocar a nota por 0 | `updateOne` | Recusada pela validação (código 121) |
+| EXC-01 | Gerente retira a resposta | `updateOne` com `$unset` | Só o campo sai; a avaliação continua |
+| EXC-02 | Gerente exclui a avaliação do atendimento 6 | `deleteOne` | De 31 para 30 avaliações |
+| EXC-03 | Procurar a avaliação excluída | `findOne` | Não encontrada |
+
+Em `backend/`, depois do `npm run nosql:init`:
+
+```bash
+npm run nosql:crud                  # as 4 etapas, em ordem
+npm run nosql:crud -- inserir       # ou uma etapa por vez
+npm run nosql:crud -- consultar
+npm run nosql:crud -- atualizar
+npm run nosql:crud -- excluir
+```
+
+O resultado esperado da execução completa é **19 de 19 conferências passaram**.
+Ela termina com a base igual à do início e pode ser repetida. A execução por
+etapas serve para ver cada alteração no Atlas antes de passar para a próxima;
+nela, `atualizar` depende de `inserir`, e `excluir` desfaz as duas.
+
+A demonstração usa a conta da equipe, que tem `readWrite`. No uso real valem
+os perfis da seção 3: recepção e gerência incluem e alteram, e só a gerência
+exclui.
 
 ## 6. Evidências
 

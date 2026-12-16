@@ -13,6 +13,7 @@
     "nosql:avaliacoes": "node ../database/apd4/03_carga_avaliacoes.js",
     "nosql:verificar": "node ../database/apd4/04_verificacao.js",
     "nosql:perfis": "node ../database/apd4/05_perfis_de_acesso.js",
+    "nosql:crud": "node ../database/apd4/06_crud_avaliacoes.js",
     "nosql:init": "npm run nosql:estrutura && npm run nosql:historico && npm run nosql:avaliacoes && npm run nosql:verificar",
     "nosql:reset": "npm run nosql:estrutura -- --recriar && npm run nosql:historico && npm run nosql:avaliacoes && npm run nosql:verificar"
   },
