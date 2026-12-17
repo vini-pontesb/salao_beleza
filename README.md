@@ -35,7 +35,7 @@ database/
   07_triggers.sql            3 triggers (e suas funções fn_trg_)
   08_testes_apd2.sql         testes das rotinas da APD2 (com ROLLBACK)
   apd3/                      scripts da APD3 (00 a 07, 90, 91 e 99) e ambiente local de teste
-  apd4/                      base NoSQL: criação, cargas, verificação e perfis (MongoDB)
+  apd4/                      base NoSQL: criação, cargas, verificação, perfis e CRUD (MongoDB)
 docs/
   Documentacao_Tecnica_BDII.docx
   modelo_logico.png          modelo lógico exportado

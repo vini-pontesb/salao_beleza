@@ -184,9 +184,14 @@ banco `salao_beleza` e envie a senha por fora do repositório.
 |---|---|
 | `MONGODB_URI não definida` | Falta a linha no `backend/.env` |
 | `bad auth` / `Authentication failed` | Usuário ou senha errados na URI |
-| `Server selection timed out` ou erro de TLS | O IP não está liberado no Atlas, ou o cluster está pausado (o Atlas pausa o gratuito depois de 30 dias sem conexão) |
-| `querySrv ECONNREFUSED` | O DNS da rede não resolve o endereço do Atlas; teste outra rede ou outro DNS |
+| `Server selection timed out` ou erro de TLS, como `SSL alert number 80` | O IP não está liberado no Atlas, ou o cluster está pausado (o Atlas pausa o gratuito depois de 30 dias sem conexão). Com a equipe, o `SSL alert number 80` apareceu quando o IP não estava liberado |
+| `querySrv ECONNREFUSED` | O Node.js não conseguiu resolver o endereço `mongodb+srv://`. Aconteceu com o Node.js 24.14.0 no Windows e foi resolvido com a URI no formato `mongodb://`, com os três servidores do cluster (explicação abaixo). Se continuar, teste outra rede ou outro DNS |
 | `precisa de readWrite e dbAdmin` | Falta o privilégio `dbAdmin` (passo 2) |
+
+No formato `mongodb://`, os três servidores do cluster vão na própria URI,
+separados por vírgula e com a porta 27017. Também é preciso informar
+`tls=true`, `authSource=admin` e o `replicaSet` do cluster, que o formato
+`mongodb+srv://` preenche sozinho. A URI completa fica só no `.env`.
 
 ## 5. Operações CRUD
 
@@ -239,6 +244,10 @@ exclui.
 Saídas dos scripts, em ambiente local: [criação, carga e verificação](../../evidencias/apd4/01_criacao_carga_verificacao.txt)
 e [perfis de acesso](../../evidencias/apd4/02_perfis_de_acesso.txt).
 
+Saída do CRUD, no Atlas (MongoDB 8.0.40), em 16/12/2026:
+[operações CRUD](../../evidencias/apd4/03_crud_avaliacoes.txt), com 19 de 19
+conferências.
+
 Prints da base no Atlas, em [`evidencias/apd4/prints/`](../../evidencias/apd4/prints/):
 
 | Print | O que mostra |
@@ -250,3 +259,11 @@ Prints da base no Atlas, em [`evidencias/apd4/prints/`](../../evidencias/apd4/pr
 | [`05_historico_atendimento.png`](../../evidencias/apd4/prints/05_historico_atendimento.png) | Atendimento embutido no documento do cliente |
 | [`06_historico_servico.png`](../../evidencias/apd4/prints/06_historico_servico.png) | Serviço embutido no atendimento |
 | [`07_historico_profissional_pagamento.png`](../../evidencias/apd4/prints/07_historico_profissional_pagamento.png) | Profissional e pagamento embutidos no atendimento |
+| [`08_avaliacoes_lista.png`](../../evidencias/apd4/prints/08_avaliacoes_lista.png) | `avaliacoes` sem filtro, com 30 documentos e 6 índices |
+| [`09_view_satisfacao.png`](../../evidencias/apd4/prints/09_view_satisfacao.png) | View `vw_satisfacao_profissionais`, com 18 profissionais (o contador da aba mostra 0; o total está em "1 – 18 of 18") |
+| [`10_crud_inserir.png`](../../evidencias/apd4/prints/10_crud_inserir.png) | Avaliação do agendamento 6, depois de `inserir`: nota 4 |
+| [`11_crud_atualizar.png`](../../evidencias/apd4/prints/11_crud_atualizar.png) | Depois de `atualizar`: a 6 corrigida, com nota 5, e a 19 com `resposta` |
+| [`12_crud_excluir.png`](../../evidencias/apd4/prints/12_crud_excluir.png) | Depois de `excluir`: só a 19, sem `resposta` |
+
+Os prints 10 a 12 são de uma execução por etapas, feita no mesmo dia da saída
+em texto. Por isso, o `_id` e o horário da avaliação 6 são diferentes nos dois.
